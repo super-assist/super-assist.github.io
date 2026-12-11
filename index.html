@@ -752,6 +752,15 @@
         transition-duration: .01ms !important;
       }
     }
+      /* a real screen of the dashboard, added 11 Dec 2026 */
+    .screen-figure { margin: 0; }
+    .screen-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 30px 70px -40px rgba(27, 59, 50, .45); }
+    .screen-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--paper-deep); }
+    .screen-bar i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+    .screen-bar i:first-child { background: var(--accent); }
+    .screen-bar span { margin-left: 10px; color: var(--muted); font: 400 12px/1 var(--mono); }
+    .screen-frame img { display: block; width: 100%; height: auto; }
+    .screen-figure figcaption { max-width: 62ch; margin-top: 18px; color: var(--muted); font-size: 15px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -871,6 +880,24 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section screen" id="the-screen" aria-labelledby="screen-title">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">A real screen</p>
+            <h2 class="section-title" id="screen-title">Shows its work</h2>
+          </div>
+        </div>
+        <figure class="screen-figure">
+          <div class="screen-frame">
+            <div class="screen-bar" aria-hidden="true"><i></i><i></i><i></i><span>flywheel · local dashboard</span></div>
+            <img src="dashboard.jpg" width="2100" height="1376" loading="lazy" alt="The Super Assistant dashboard: how much of the five-hour and weekly quota is used, the last piece of work completed and how many claims passed review, three agents running, and tokens used per hour over the last day.">
+          </div>
+          <figcaption>The dashboard on 11 December 2026: three agents at work on a research queue, each result checked by a second agent, about twelve thousand tokens a second.</figcaption>
+        </figure>
       </div>
     </section>
 
