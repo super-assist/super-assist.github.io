@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An AI chief of staff, for everyone. It knows your rules, remembers what you tell it, and runs a team of AI agents for you.">
+  <meta name="theme-color" content="#f7f3ea">
+  <meta name="color-scheme" content="light">
+  <title>Super Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231b3b32'/%3E%3Cpath d='M32 9C34.5 24.5 39.5 29.5 55 32C39.5 34.5 34.5 39.5 32 55C29.5 39.5 24.5 34.5 9 32C24.5 29.5 29.5 24.5 32 9Z' fill='%23f7f3ea'/%3E%3Ccircle cx='47' cy='15' r='5' fill='%23e86743'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3ea;
+      --paper-deep: #eee8dc;
+      --white: #fffdf8;
+      --ink: #1b3b32;
+      --muted: #647168;
+      --line: #d4d6c9;
+      --accent: #e86743;
+      --accent-soft: #f3c7ae;
+      --sage: #e3eadc;
+      --mono: "IBM Plex Mono", monospace;
+      --sans: "DM Sans", sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-padding-top: 24px; }
+
+    body {
+      margin: 0;
+      min-width: 0;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    svg { display: block; max-width: 100%; }
+    p, h1, h2, h3 { margin: 0; }
+    p { overflow-wrap: break-word; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 5px;
+      border-radius: 3px;
+    }
+
+    ::selection { background: var(--accent-soft); color: var(--ink); }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: 12px;
+      left: 12px;
+      padding: 12px 18px;
+      transform: translateY(-160%);
+      background: var(--ink);
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .container {
+      width: min(calc(100% - 64px), 1280px);
+      margin-inline: auto;
+    }
+
+    .section { padding: 120px 0; }
+
+    .section-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .14em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .section-kicker::before {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      background: var(--accent);
+      content: "";
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 6vw, 5.4rem);
+      font-weight: 400;
+      letter-spacing: -.035em;
+      line-height: .98;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      width: max-content;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -.045em;
+      text-decoration: none;
+    }
+
+    .brand-mark { width: 35px; height: 35px; flex: 0 0 auto; }
+
+    .site-header { padding: 25px 0; }
+
+    .nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 34px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 2.4vw, 36px);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 7px 0;
+      color: #44574e;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .nav-links a::after {
+      position: absolute;
+      right: 0;
+      bottom: 2px;
+      left: 0;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: right;
+      background: var(--accent);
+      content: "";
+      transition: transform 180ms ease;
+    }
+
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .nav-github {
+      padding: 10px 17px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .nav-github:hover { background: var(--ink); color: var(--white); }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 58px 0 100px;
+    }
+
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(to right, rgba(27, 59, 50, .045) 1px, transparent 1px);
+      background-size: calc(100% / 6) 100%;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: .055em;
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 2px;
+      background: var(--accent);
+      content: "";
+    }
+
+    .hero-title {
+      margin: 54px 0 58px;
+      font-size: clamp(4.5rem, 14.5vw, 12.5rem);
+      font-weight: 600;
+      letter-spacing: -.085em;
+      line-height: .78;
+    }
+
+    .super-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 4%;
+    }
+
+    .hero-seal {
+      width: .7em;
+      height: .7em;
+      margin-left: 24px;
+      color: var(--ink);
+    }
+
+    .hero-seal .orbit { transform-origin: center; }
+
+    .assistant-line {
+      display: block;
+      margin-top: .14em;
+      margin-left: 8%;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.08em;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.055em;
+      line-height: .8;
+    }
+
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(270px, .55fr);
+      align-items: end;
+      gap: 80px;
+      padding-top: 34px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hero-subhead {
+      max-width: 750px;
+      font-size: clamp(1.16rem, 1.7vw, 1.48rem);
+      letter-spacing: -.025em;
+      line-height: 1.48;
+    }
+
+    .hero-action { justify-self: start; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      max-width: 100%;
+      padding: 17px 21px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-decoration: none;
+      box-shadow: 0 0 0 var(--accent);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .button:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--accent); }
+    .button-arrow { font-size: 19px; line-height: 1; }
+
+    .button-note {
+      max-width: 310px;
+      margin-top: 15px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .conversation {
+      padding: 110px 0 120px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--sage);
+    }
+
+    .conversation-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+      align-items: start;
+      gap: 80px;
+    }
+
+    .conversation-intro { padding-top: 24px; }
+
+    .conversation-intro > p:last-child {
+      max-width: 280px;
+      margin-top: 26px;
+      color: #53665b;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .chat-window {
+      overflow: hidden;
+      border: 1px solid #c8d0c3;
+      border-radius: 18px;
+      background: var(--white);
+      box-shadow: 0 24px 70px rgba(27, 59, 50, .09);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 19px 24px;
+      border-bottom: 1px solid #e0e4dc;
+      background: rgba(255, 253, 248, .95);
+    }
+
+    .chat-avatar {
+      display: grid;
+      width: 43px;
+      height: 43px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .chat-avatar svg { width: 24px; height: 24px; }
+    .chat-name { font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
+    .chat-subtitle { margin-top: 2px; color: var(--muted); font-size: 11px; }
+
+    .chat-body {
+      padding: 30px clamp(18px, 3vw, 36px) 34px;
+      background-image: radial-gradient(rgba(27, 59, 50, .085) .65px, transparent .65px);
+      background-size: 13px 13px;
+    }
+
+    .chat-exchange {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-exchange + .chat-exchange { margin-top: 27px; }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+    }
+
+    .message.user { align-self: flex-end; align-items: flex-end; }
+    .message.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .message-label {
+      margin: 0 8px 5px;
+      color: #637269;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border: 1px solid #dce1d7;
+      border-radius: 5px 17px 17px 17px;
+      background: var(--white);
+      box-shadow: 0 2px 3px rgba(27, 59, 50, .025);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .user .bubble {
+      border-color: #cdd9c5;
+      border-radius: 17px 5px 17px 17px;
+      background: #dce7d4;
+      box-shadow: none;
+    }
+
+    .chat-exchange:last-child .assistant .bubble { border-color: var(--accent-soft); }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 52px;
+    }
+
+    .heading-star { width: 74px; height: 74px; margin-bottom: 4px; color: var(--accent); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--line);
+    }
+
+    .card {
+      position: relative;
+      min-height: 310px;
+      padding: 29px 30px 34px;
+      background: var(--white);
+      transition: background 180ms ease;
+    }
+
+    .card:nth-child(2), .card:nth-child(6) { background: #f3eee3; }
+    .card:hover { background: #eef1e5; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 47px;
+    }
+
+    .card-number { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+    .card-icon {
+      width: 45px;
+      height: 45px;
+      color: var(--ink);
+      transition: color 180ms ease, transform 180ms ease;
+    }
+
+    .card:hover .card-icon { color: var(--accent); transform: rotate(-4deg); }
+
+    .card h3 { margin-bottom: 13px; font-size: 25px; font-weight: 600; letter-spacing: -.045em; }
+    .card p { color: #53645b; font-size: 15px; line-height: 1.65; }
+
+    .how {
+      border-top: 1px solid #e2d9ca;
+      border-bottom: 1px solid #e2d9ca;
+      background: #f0e8db;
+    }
+
+    .how .section-heading { align-items: start; }
+
+    .diagram {
+      max-width: 1030px;
+      margin: 0 auto;
+      padding: 46px clamp(22px, 5vw, 70px) 38px;
+      border: 1px solid #d8cebd;
+      border-radius: 14px;
+      background-color: rgba(255, 253, 248, .52);
+      background-image:
+        linear-gradient(rgba(27, 59, 50, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(27, 59, 50, .045) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .you-node {
+      width: 156px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      border: 1px solid var(--ink);
+      border-radius: 100px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .flow-arrow {
+      width: 30px;
+      height: 50px;
+      margin: 0 auto;
+      color: #76877a;
+    }
+
+    .levels { margin: 0; padding: 0; list-style: none; }
+
+    .level-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      margin-inline: auto;
+      overflow: hidden;
+      border: 1px solid #bfc9bb;
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: 0 8px 22px rgba(27, 59, 50, .045);
+    }
+
+    .level:nth-child(1) .level-card { width: 82%; }
+    .level:nth-child(2) .level-card { width: 91%; }
+    .level:nth-child(3) .level-card { width: 100%; }
+
+    .level-tag {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      border-right: 1px solid #d9ded3;
+      background: #edf0e6;
+      color: #5e6f63;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .level:nth-child(1) .level-tag { background: #f4d8c5; color: #794631; }
+    .level:nth-child(3) .level-tag { background: #e5e9ce; }
+
+    .level-content { padding: 25px 28px; }
+    .level-content h3 { margin-bottom: 5px; font-size: 22px; font-weight: 600; letter-spacing: -.035em; }
+    .level-content p { color: #5b6a60; font-size: 14px; line-height: 1.55; }
+
+    .diagram-caption {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 680px;
+      margin: 30px auto 0;
+      color: #536259;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .diagram-caption svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 1px; color: var(--accent); }
+
+    .rules { padding: 110px 0 120px; background: var(--ink); color: var(--paper); }
+    .rules .section-kicker { color: #c8d2c9; }
+
+    .rules-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 55px;
+    }
+
+    .rules .section-title { max-width: 650px; }
+    .rules-seal { width: 118px; height: 118px; flex: 0 0 auto; color: var(--accent); }
+
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 70px;
+      margin: 0;
+      padding: 0;
+      border-bottom: 1px solid rgba(247, 243, 234, .22);
+      list-style: none;
+    }
+
+    .rules-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      padding: 25px 0;
+      border-top: 1px solid rgba(247, 243, 234, .22);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .rule-icon {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 auto;
+      margin-top: 1px;
+      place-items: center;
+      color: var(--accent-soft);
+    }
+
+    .status { background: var(--white); }
+
+    .status-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 90px;
+    }
+
+    .status-text { max-width: 600px; padding-top: 28px; color: #52645a; font-size: 18px; line-height: 1.7; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 38px;
+      margin: 75px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step { position: relative; padding-top: 29px; border-top: 1px solid #c8d0c6; }
+
+    .step::before {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      background: #94a194;
+      box-shadow: 0 0 0 1px #94a194;
+      content: "";
+    }
+
+    .step:first-child { border-color: var(--accent); }
+    .step:first-child::before { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .step h3 { margin-bottom: 10px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; }
+    .step p { max-width: 280px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .site-footer { padding: 55px 0 35px; border-top: 1px solid var(--line); background: var(--paper); }
+
+    .footer-wordmark {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      padding-bottom: 47px;
+      font-family: var(--serif);
+      font-size: clamp(3rem, 7.7vw, 7rem);
+      font-style: italic;
+      letter-spacing: -.045em;
+      line-height: 1;
+    }
+
+    .footer-wordmark svg { width: .68em; height: .68em; flex: 0 0 auto; color: var(--accent); }
+
+    .footer-meta {
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      color: #5d6d63;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+      .hero-seal .orbit { animation: turn 36s linear infinite; }
+      @keyframes turn { to { transform: rotate(360deg); } }
+    }
+
+    @media (max-width: 1000px) {
+      .nav { grid-template-columns: auto auto; justify-content: space-between; }
+      .nav-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+      .nav-github { grid-column: 2; grid-row: 1; }
+      .hero-bottom { gap: 45px; }
+      .conversation-layout { grid-template-columns: 1fr; gap: 40px; }
+      .conversation-intro { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 30px; padding-top: 0; }
+      .conversation-intro > p:last-child { margin: 0 0 4px; justify-self: end; }
+      .chat-window { width: 100%; max-width: 760px; margin-inline: auto; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .status-intro { gap: 50px; }
+    }
+
+    @media (max-width: 700px) {
+      .container { width: min(calc(100% - 36px), 1280px); }
+      .section { padding: 80px 0; }
+      .section-title { font-size: clamp(3.1rem, 15vw, 4.6rem); }
+      .site-header { padding: 18px 0; }
+      .nav { gap: 15px; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .nav-links { justify-content: space-between; gap: 12px; width: 100%; }
+      .nav-links a { font-size: 12px; }
+      .hero { padding: 45px 0 75px; }
+      .hero::before { background-size: 50% 100%; }
+      .eyebrow { font-size: 10px; }
+      .hero-title { margin: 43px 0 43px; font-size: clamp(3.7rem, 18.5vw, 7rem); line-height: .82; }
+      .super-line { padding-right: 0; }
+      .assistant-line { margin-left: 0; }
+      .hero-seal { margin-left: 15px; }
+      .hero-bottom { grid-template-columns: 1fr; gap: 30px; padding-top: 26px; }
+      .hero-subhead { font-size: 18px; }
+      .conversation { padding: 75px 0 80px; }
+      .conversation-intro { display: block; }
+      .conversation-intro > p:last-child { margin-top: 20px; }
+      .section-heading { margin-bottom: 36px; }
+      .heading-star { width: 54px; height: 54px; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: 0; padding: 25px 25px 30px; }
+      .card-top { margin-bottom: 30px; }
+      .diagram { padding: 30px 16px; }
+      .level:nth-child(n) .level-card { width: 100%; }
+      .level-card { grid-template-columns: 1fr; }
+      .level-tag { justify-content: flex-start; padding: 8px 18px; border-right: 0; border-bottom: 1px solid #d9ded3; text-align: left; }
+      .level-content { padding: 20px; }
+      .diagram-caption { text-align: left; }
+      .rules { padding: 78px 0 82px; }
+      .rules-heading { margin-bottom: 35px; }
+      .rules-seal { width: 74px; height: 74px; }
+      .rules-list { grid-template-columns: 1fr; }
+      .rules-list li { font-size: 16px; }
+      .status-intro { grid-template-columns: 1fr; gap: 24px; }
+      .status-text { padding-top: 0; font-size: 16px; }
+      .steps { grid-template-columns: 1fr; gap: 0; margin-top: 50px; padding-left: 22px; border-left: 1px solid #c8d0c6; }
+      .step { padding: 0 0 34px 20px; border-top: 0; }
+      .step:last-child { padding-bottom: 0; }
+      .step::before { top: 4px; left: -28px; }
+      .step:first-child { border-color: transparent; }
+      .step p { max-width: 100%; }
+      .footer-wordmark { gap: 18px; padding-bottom: 33px; }
+    }
+
+    @media (max-width: 390px) {
+      .brand { gap: 8px; font-size: 15px; }
+      .nav-github { padding: 9px 12px; }
+      .nav-links a { font-size: 11px; }
+      .message { max-width: 95%; }
+      .chat-header { padding-inline: 18px; }
+      .chat-subtitle { font-size: 10px; }
+      .rules-seal { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary">
+      <a class="brand" href="#top" aria-label="Super Assistant home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect x=".5" y=".5" width="39" height="39" rx="10" fill="#1b3b32"/>
+          <path d="M20 7C21.4 14.8 25.2 18.6 33 20C25.2 21.4 21.4 25.2 20 33C18.6 25.2 14.8 21.4 7 20C14.8 18.6 18.6 14.8 20 7Z" fill="#f7f3ea"/>
+          <circle cx="30" cy="9" r="3" fill="#e86743"/>
+        </svg>
+        <span>Super Assistant</span>
+      </a>
+      <div class="nav-links">
+        <a href="#what-it-does">What it does</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#rules">Rules</a>
+        <a href="#status">Status</a>
+      </div>
+      <a class="nav-github" href="https://github.com/super-assist">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container">
+        <p class="eyebrow">An AI chief of staff, for everyone</p>
+        <h1 class="hero-title" id="hero-title">
+          <span class="super-line">
+            <span>Super</span>
+            <svg class="hero-seal" viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="orbit" cx="80" cy="80" r="72" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 7"/>
+              <path d="M80 15C87 52 108 73 145 80C108 87 87 108 80 145C73 108 52 87 15 80C52 73 73 52 80 15Z" fill="#e86743"/>
+              <circle cx="80" cy="80" r="13" fill="#f7f3ea"/>
+              <circle cx="80" cy="80" r="5" fill="#1b3b32"/>
+            </svg>
+          </span>
+          <span class="assistant-line">Assistant</span>
+        </h1>
+        <div class="hero-bottom">
+          <p class="hero-subhead">Everyone needs one. It knows your rules, remembers what you tell it, and runs a team of AI agents for you. It never sends, spends or publishes without your yes.</p>
+          <div class="hero-action">
+            <a class="button" href="https://github.com/super-assist">
+              <span>Follow the build on GitHub</span>
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </a>
+            <p class="button-note">Open, being built in public. Small useful tools first.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="conversation" aria-labelledby="conversation-title">
+      <div class="conversation-layout container">
+        <div class="conversation-intro">
+          <div>
+            <p class="section-kicker">The proof</p>
+            <h2 class="section-title" id="conversation-title">Conversation</h2>
+          </div>
+          <p>An AI chief of staff, for everyone</p>
+        </div>
+
+        <div class="chat-window">
+          <div class="chat-header">
+            <div class="chat-avatar" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                <path d="M16 3C17.1 11.5 20.5 14.9 29 16C20.5 17.1 17.1 20.5 16 29C14.9 20.5 11.5 17.1 3 16C11.5 14.9 14.9 11.5 16 3Z" fill="#f7f3ea"/>
+              </svg>
+            </div>
+            <div>
+              <p class="chat-name">Super Assistant</p>
+              <p class="chat-subtitle">An AI chief of staff, for everyone</p>
+            </div>
+          </div>
+          <div class="chat-body">
+            <div class="chat-exchange">
+              <div class="message user">
+                <p class="message-label">You</p>
+                <p class="bubble">When is my dentist appointment?</p>
+              </div>
+              <div class="message assistant">
+                <p class="message-label">Super Assistant</p>
+                <p class="bubble">Thursday at 10:30, at the practice on Mill Street. Bring your insurance card.</p>
+              </div>
+            </div>
+            <div class="chat-exchange">
+              <div class="message user">
+                <p class="message-label">You</p>
+                <p class="bubble">Status on the research?</p>
+              </div>
+              <div class="message assistant">
+                <p class="message-label">Super Assistant</p>
+                <p class="bubble">3 agents working, 15 items reviewed since this morning, nothing failed. The weekly quota runs out around 1 a.m.; using a reset is your call.</p>
+              </div>
+            </div>
+            <div class="chat-exchange">
+              <div class="message user">
+                <p class="message-label">You</p>
+                <p class="bubble">Draft a reply to the landlord.</p>
+              </div>
+              <div class="message assistant">
+                <p class="message-label">Super Assistant</p>
+                <p class="bubble">Drafted and waiting in your drafts folder. I will not send it until you say so.</p>
+              </div>
+            </div>
+            <div class="chat-exchange">
+              <div class="message user">
+                <p class="message-label">You</p>
+                <p class="bubble">Ship it.</p>
+              </div>
+              <div class="message assistant">
+                <p class="message-label">Super Assistant</p>
+                <p class="bubble">Sent. Here is the link.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="what-it-does" aria-labelledby="what-title">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Your chief of staff</p>
+            <h2 class="section-title" id="what-title">What it does</h2>
+          </div>
+          <svg class="heading-star" viewBox="0 0 80 80" aria-hidden="true">
+            <path d="M40 3C42.8 25.2 54.8 37.2 77 40C54.8 42.8 42.8 54.8 40 77C37.2 54.8 25.2 42.8 3 40C25.2 37.2 37.2 25.2 40 3Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="40" cy="40" r="5" fill="currentColor"/>
+          </svg>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">1</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M8 13.5h32v27H8zM12 7.5h24v6H12z"/>
+                <path d="M15 22h18M15 29h12M34 29h1"/>
+              </svg>
+            </div>
+            <h3>Remembers</h3>
+            <p>One knowledge base of what you have told it: appointments, people, home, health, projects. Dated, in plain files you own.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">2</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M13 6.5h22v35H13zM18 6.5V3h12v3.5"/>
+                <path d="m18 18 2 2 4-5M27 18h4M18 29l2 2 4-5M27 29h4"/>
+              </svg>
+            </div>
+            <h3>Follows your rules</h3>
+            <p>A short list of hard rules, written by you and learnt from its own mistakes. Every agent reads the same list.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">3</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="24" cy="11" r="5"/><circle cx="11" cy="35" r="5"/><circle cx="37" cy="35" r="5"/>
+                <path d="M24 16v7M11 30v-7h26v7M24 23v7"/>
+                <circle cx="24" cy="25" r="2" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <h3>Runs a team</h3>
+            <p>A chief of staff you talk to, coordinators that run the work, and named workers that do the volume and the design.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">4</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M32.5 8.5A16 16 0 1 0 39.5 32 14 14 0 0 1 32.5 8.5Z"/>
+                <path d="M9 13h10M5 20h10M9 27h6"/>
+              </svg>
+            </div>
+            <h3>Works while you sleep</h3>
+            <p>Queues of work that pause at a limit and pick up again where they stopped. Nothing lost.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">5</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="6" y="7" width="36" height="34" rx="2"/>
+                <path d="M6 16h36M15 16v25M21 33v-6M27 33V22M33 33v-9M39 33v-4"/>
+              </svg>
+            </div>
+            <h3>Shows its work</h3>
+            <p>One dashboard: what is running, what just finished, what it cost. Every result comes with a link.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="card-number">6</span>
+              <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M7 7h34v27H22l-9 7v-7H7z"/>
+                <path d="m17 20 5 5 10-11"/>
+              </svg>
+            </div>
+            <h3>Asks first</h3>
+            <p>Drafts wait for you. Nothing is sent, bought, deleted or published without your word.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how" id="how-it-works" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Three levels</p>
+            <h2 class="section-title" id="how-title">How it works</h2>
+          </div>
+        </div>
+
+        <div class="diagram">
+          <div class="you-node">You</div>
+          <svg class="flow-arrow" viewBox="0 0 30 50" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M15 1v39M8 33l7 7 7-7"/>
+          </svg>
+          <ol class="levels">
+            <li class="level">
+              <div class="level-card">
+                <span class="level-tag">Level one</span>
+                <div class="level-content">
+                  <h3>Chief of staff</h3>
+                  <p>talks with you, sets priorities, keeps the knowledge base</p>
+                </div>
+              </div>
+              <svg class="flow-arrow" viewBox="0 0 30 50" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M15 1v39M8 33l7 7 7-7"/>
+              </svg>
+            </li>
+            <li class="level">
+              <div class="level-card">
+                <span class="level-tag">Level two</span>
+                <div class="level-content">
+                  <h3>Coordinators</h3>
+                  <p>run each line of work: queues, briefs, checks</p>
+                </div>
+              </div>
+              <svg class="flow-arrow" viewBox="0 0 30 50" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M15 1v39M8 33l7 7 7-7"/>
+              </svg>
+            </li>
+            <li class="level">
+              <div class="level-card">
+                <span class="level-tag">Level three</span>
+                <div class="level-content">
+                  <h3>Workers</h3>
+                  <p>different AI models for different jobs: one for volume, one for design, each proposing work that another reviews</p>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <p class="diagram-caption">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="10" cy="10" r="8.5"/><path d="m6 10 2.5 2.5L14 7"/>
+            </svg>
+            <span>Every piece of work is proposed by one agent and checked by another before it counts.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rules" id="rules" aria-labelledby="rules-title">
+      <div class="container">
+        <div class="rules-heading">
+          <div>
+            <p class="section-kicker">The house rules</p>
+            <h2 class="section-title" id="rules-title">The rules it lives by</h2>
+          </div>
+          <svg class="rules-seal" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5"/>
+            <path d="M60 13C64 42 78 56 107 60C78 64 64 78 60 107C56 78 42 64 13 60C42 56 56 42 60 13Z" fill="currentColor"/>
+            <circle cx="60" cy="60" r="10" fill="#1b3b32"/>
+          </svg>
+        </div>
+        <ul class="rules-list">
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Answer exactly what was asked.</span>
+          </li>
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Check before saying it is so, or say "not checked".</span>
+          </li>
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Nothing public without "ship it".</span>
+          </li>
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Never handle passwords or secrets.</span>
+          </li>
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Copy before changing; never destroy.</span>
+          </li>
+          <li>
+            <span class="rule-icon" aria-hidden="true"><svg viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <span>Every result ends with a link you can click.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section status" id="status" aria-labelledby="status-title">
+      <div class="container">
+        <div class="status-intro">
+          <div>
+            <p class="section-kicker">Status</p>
+            <h2 class="section-title" id="status-title">Where it is today</h2>
+          </div>
+          <p class="status-text">Super Assistant runs every day for one person, its author. This site will fill slowly with the parts that have proved themselves: small, useful things you can use on their own. First a proof of concept, then something you can run yourself.</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <h3>Now</h3>
+            <p>in daily use by its author</p>
+          </li>
+          <li class="step">
+            <h3>Next</h3>
+            <p>the first small tools, published here</p>
+          </li>
+          <li class="step">
+            <h3>Later</h3>
+            <p>a version you can run yourself</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-wordmark">
+        <span>Super Assistant</span>
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <path d="M40 3C42.8 25.2 54.8 37.2 77 40C54.8 42.8 42.8 54.8 40 77C37.2 54.8 25.2 42.8 3 40C25.2 37.2 37.2 25.2 40 3Z" fill="currentColor"/>
+        </svg>
+      </p>
+      <p class="footer-meta">Super Assistant · super-assistant.org · GitHub: github.com/super-assist · Made by Melvin Carvalho</p>
+    </div>
+  </footer>
+</body>
+</html>
+
